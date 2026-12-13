@@ -1,0 +1,11 @@
+name = "panya-relay"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# 公開してよい設定値だけをここに書く。鍵は書かない。
+[vars]
+MICROCMS_SERVICE_ID = "panpanpan"
+
+# 鍵（MICROCMS_API_KEY）は、Workers のシークレットに入れる。
+#   wrangler secret put MICROCMS_API_KEY
+# 入れる鍵は、取得のみの relay-readonly。

@@ -1,0 +1,3 @@
+# ローカルで試すときだけ、これを .dev.vars にコピーして、鍵を入れる。
+# .dev.vars は .gitignore に入っていて、リポジトリには上がらない。
+MICROCMS_API_KEY=ここに relay-readonly の鍵
