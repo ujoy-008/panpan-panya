@@ -212,6 +212,7 @@ function activeNotices(notices, now) {
       category: first(n.category) ?? null,
       important: Boolean(n.important),
       imageUrl: mediaUrl(n.image),
+      date: n.publishDate ? toJstDate(n.publishDate) : null,
     }));
 }
 
@@ -257,6 +258,9 @@ export function computeState(raw, now) {
     notices: activeNotices(raw.notices, now),
     breads,
     history: summarizeHistory(raw.logs),
+    // 店舗情報ページ用。人が管理画面で入力する設定（AI は書き換えない）
+    shop: { open: settings.openTime ?? null, close: settings.closeTime ?? null, closedDays: settings.closedDays ?? [], photoUrl: mediaUrl(settings.imageShop) },
+    brand: { name: settings.shopName ?? null, logoUrl: mediaUrl(settings.imageLogo) },
     sample: true, // サイト全体に「サンプルサイトです」を出す
   };
 

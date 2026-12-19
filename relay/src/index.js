@@ -10,7 +10,7 @@ const CACHE_SECONDS = 5; // microCMS への問い合わせを抑える。画面�
 const FIELDS = {
   settings: [
     'nameMorning', 'nameNoon', 'nameEvening',
-    'imageMorning', 'imageNoon', 'imageEvening', 'imageBeforeOpen', 'imageClosed', 'imageHoliday',
+    'imageMorning', 'imageNoon', 'imageEvening', 'imageBeforeOpen', 'imageClosed', 'imageHoliday', 'imageShop', 'shopName', 'imageLogo',
     'openTime', 'closeTime', 'switchNoonTime', 'switchEveningTime',
     'closedDays', 'textBeforeOpen', 'textClosed',
   ],

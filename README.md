@@ -14,7 +14,7 @@ microCMS の公式 MCP サーバーと Agent Skills で台帳を更新し、サ�
 ```
 
 - `relay/` … 中継（Cloudflare Workers）。microCMS の鍵を持ち、公開してよい項目だけを返す。
-- `site/` … サイト本体（これから追加）。
+- `site/` … サイト本体（Cloudflare Pages。ビルドなしの静的サイト）。中継から15秒ごとに状態を取得して表示する。
 
 ## 鍵について
 
