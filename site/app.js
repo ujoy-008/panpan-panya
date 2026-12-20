@@ -135,6 +135,13 @@ function setLive(state) {
   }[state];
 }
 
+// 下層ページの背景写真は microCMS の設定から。未設定なら何も出さない
+function applySubhero() {
+  const el = $('.subhero[data-hero]');
+  if (!el) return;
+  const u = app.data?.heroes?.[el.dataset.hero];
+  el.style.backgroundImage = u ? `url("${img(u, 1600)}")` : 'none';
+}
 function renderChrome() {
   const d = app.data;
   if (!d) return;
@@ -143,6 +150,7 @@ function renderChrome() {
   label.dataset.screen = d.screen;
   applyBrand(d.brand);
   applyBand(d.shop);
+  applySubhero();
   tickClock();
 }
 // 店名とロゴは microCMS の設定から。未設定のあいだは、組み込みの表示のまま
@@ -231,8 +239,10 @@ function go() {
   document.querySelectorAll('.gnav a[aria-current]').forEach((a) => { a.setAttribute('aria-current', 'page'); a.classList.add('just-current'); setTimeout(() => a.classList.remove('just-current'), 900); });
   closeMenu();
   stopRotate();
+  stopPicks();
   view.innerHTML = PAGES[r.name].shell();
   applyBrand(app.data?.brand);
+  applySubhero();
   setTitle();
   window.scrollTo({ top: 0, behavior: 'instant' });
   updateView(true);
@@ -385,21 +395,28 @@ function homeUpdate(d, force) {
   // おすすめ（閉店後・休業日は「明日のおすすめ」）
   const closed = d.screen === 'afterClose' || d.screen === 'holiday';
   $('#picksTitle').textContent = closed ? '次の営業日のおすすめ' : 'おすすめのパン';
-  const picks = d.breads.filter((b) => b.tags.includes('おすすめ')).slice(0, 4);
-  $('#picks').innerHTML = picks.length ? picks.map((b) => `
+  const picks = d.breads.filter((b) => b.tags.includes('おすすめ'));
+  const pickSig = picks.map((b) => `${b.id}|${b.name}|${b.price}|${b.imageUrl}`).join(',');
+  if ($('#picks').dataset.sig !== pickSig) {
+    $('#picks').dataset.sig = pickSig;
+    $('#picks').innerHTML = picks.map((b) => `
     <button class="pick" type="button" data-bread="${esc(b.id)}">
       <div class="pick-img"><img src="${img(b.imageUrl, 560)}" alt="" loading="lazy"></div>
       <p class="pick-name">${esc(b.name)}</p><p class="pick-price">${yen(b.price)}</p>
-    </button>`).join('') : '';
+    </button>`).join('');
+    startPicks();
+  }
 
   // 人気ランキング（売れた数が入っているときだけ表示）
   const rk = d.ranking ?? [];
   $('#rankSec').hidden = !rk.length;
+  const CROWN = '<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M5 44 L9 12 L23 27 L32 7 L41 27 L55 12 L59 44 Z" fill="currentColor"/><rect x="5" y="44" width="54" height="6" rx="2" fill="currentColor"/><circle cx="9" cy="10" r="4" fill="currentColor"/><circle cx="32" cy="5" r="4" fill="currentColor"/><circle cx="55" cy="10" r="4" fill="currentColor"/></svg>';
   $('#rank').innerHTML = rk.map((r) => `
     <li><button class="rank-item rank-${r.rank}" type="button" data-bread="${esc(r.id)}">
-      <span class="rank-no" aria-label="${r.rank}位">${r.rank}</span>
-      <span class="rank-img"><img src="${img(r.imageUrl, 360)}" alt="" loading="lazy"></span>
-      <span class="rank-body"><span class="rank-name">${esc(r.name)}</span><span class="rank-price">${yen(r.price)}</span></span>
+      <span class="rank-crown" role="img" aria-label="${r.rank}位">${CROWN}<b>${r.rank}</b></span>
+      <span class="rank-img"><img src="${img(r.imageUrl, 480)}" alt="" loading="lazy"></span>
+      <span class="rank-name">${esc(r.name)}</span>
+      <span class="rank-price">${yen(r.price)}</span>
       <span class="rank-sold">${r.soldCount}<small>個 売れました</small></span>
     </button></li>`).join('');
 
@@ -431,6 +448,7 @@ function startRotate(notices) {
     });
     const n = notices[i];
     const src = n.imageUrl ? img(n.imageUrl, 700) : 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    visual.style.setProperty('--bg', n.imageUrl ? `url("${src}")` : 'none');
     const old = visual.querySelector('img:last-of-type');
     if (old?.getAttribute('src') !== src) {
       const im = new Image();
@@ -460,11 +478,30 @@ function startRotate(notices) {
   list.onfocusin = (e) => { if (e.target.matches(':focus-visible')) pause(true); };
   list.onfocusout = () => pause(false);
 }
+// おすすめを横に自動で流す。マウスを乗せている間・キー操作中は止める
+function stopPicks() { clearInterval(app.pickTimer); app.pickTimer = null; }
+function startPicks() {
+  stopPicks();
+  const box = $('#picks');
+  if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let paused = false;
+  box.onmouseenter = () => { paused = true; };
+  box.onmouseleave = () => { paused = false; };
+  box.onfocusin = () => { paused = true; };
+  box.onfocusout = () => { paused = false; };
+  app.pickTimer = setInterval(() => {
+    if (paused || document.hidden || box.scrollWidth <= box.clientWidth + 4) return;
+    const card = box.querySelector('.pick');
+    const step = card ? card.getBoundingClientRect().width + 25 : 270;
+    if (box.scrollLeft + box.clientWidth >= box.scrollWidth - 4) box.scrollTo({ left: 0, behavior: 'smooth' });
+    else box.scrollBy({ left: step, behavior: 'smooth' });
+  }, 3200);
+}
 function stopRotate() { clearInterval(app.rotTimer); app.rotTimer = null; app.rotPaused = false; }
 
 /* ---------- 下層ページの見出し ---------- */
-function subhero(bg, en, title, crumb, cls = '') {
-  return `<section class="subhero ${cls}" style="background-image:url('${bg}')">
+function subhero(key, en, title, crumb, cls = '') {
+  return `<section class="subhero ${cls}" data-hero="${key}">
     <div class="subhero-inner"><p class="subhero-en">${en}</p><h1>${title}</h1>${wave}</div>
   </section>
   <div class="wrap"><nav class="crumbs" aria-label="パンくずリスト"><a href="#/">ホーム</a><span aria-hidden="true">›</span><b>${crumb}</b></nav></div>`;
@@ -474,7 +511,7 @@ function subhero(bg, en, title, crumb, cls = '') {
 let lastNews = '';
 const newsPage = {
   title: 'お知らせ',
-  shell: () => { lastNews = ''; return `${subhero('assets/hero-news.jpg', 'NEWS', 'お知らせ', 'お知らせ')}
+  shell: () => { lastNews = ''; return `${subhero('news', 'NEWS', 'お知らせ', 'お知らせ')}
     <div class="wrap"><ul class="news-rows" id="newsRows"><li class="skeleton" style="height:300px"></li></ul></div>`; },
   update(d, force) {
     const sig = JSON.stringify(d.notices);
@@ -494,7 +531,7 @@ const newsPage = {
 const FILTERS = ['すべて', 'おすすめ', '新商品', '期間限定', '数量限定', '甘い'];
 const breadsPage = {
   title: '商品紹介',
-  shell: () => `${subhero('assets/hero-home.jpg', 'OUR BREADS', '商品紹介', '商品紹介')}
+  shell: () => `${subhero('breads', 'OUR BREADS', '商品紹介', '商品紹介')}
     <div class="wrap" style="padding-bottom:56px">
       <div class="lineup-head"><div><h2>パンのラインナップ</h2><p>気になるパンを、写真とひとこと紹介からお選びください。</p></div><span class="count" id="count"></span></div>
       <div class="chips" id="chips" role="group" aria-label="絞り込み"></div>
@@ -523,7 +560,7 @@ const FAQ = [
 ];
 const faqPage = {
   title: 'よくあるご質問',
-  shell: () => `${subhero('assets/hero-faq.jpg', 'FREQUENTLY ASKED QUESTIONS', 'よくあるご質問', 'よくあるご質問')}
+  shell: () => `${subhero('faq', 'FREQUENTLY ASKED QUESTIONS', 'よくあるご質問', 'よくあるご質問')}
     <div class="wrap"><div class="faq">${FAQ.map(([q, a]) => `<details><summary><span><span class="q">Q.</span>${q}</span><span class="plus" aria-hidden="true"></span></summary><div class="a">${a}</div></details>`).join('')}</div></div>`,
 };
 
@@ -542,7 +579,7 @@ const MAP_SVG = `<svg viewBox="0 0 1068 268" role="img" aria-label="架空の店
 </svg>`;
 const shopPage = {
   title: '店舗情報',
-  shell: () => `${subhero('assets/hero-shop.jpg', 'STORE INFORMATION', '店舗情報', '店舗情報', 'subhero--shop')}
+  shell: () => `${subhero('shop', 'STORE INFORMATION', '店舗情報', '店舗情報', 'subhero--shop')}
     <div class="wrap">
       <p class="shop-lead" id="shopTitle"></p>
       <div class="shop-main">

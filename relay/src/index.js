@@ -10,13 +10,13 @@ const CACHE_SECONDS = 5; // microCMS への問い合わせを抑える。画面�
 const FIELDS = {
   settings: [
     'nameMorning', 'nameNoon', 'nameEvening',
-    'imageMorning', 'imageNoon', 'imageEvening', 'imageBeforeOpen', 'imageClosed', 'imageHoliday', 'imageShop', 'shopName', 'imageLogo', 'textMorning', 'textNoon', 'textEvening', 'shopTitle', 'shopAddress', 'shopPhone',
+    'imageMorning', 'imageNoon', 'imageEvening', 'imageBeforeOpen', 'imageClosed', 'imageHoliday', 'imageShop', 'shopName', 'imageLogo', 'textMorning', 'textNoon', 'textEvening', 'shopTitle', 'shopAddress', 'shopPhone', 'heroNews', 'heroBreads', 'heroFaq', 'heroShop',
     'openTime', 'closeTime', 'switchNoonTime', 'switchEveningTime',
     'closedDays', 'textBeforeOpen', 'textClosed',
   ],
   breads: [
     'id', 'name', 'description', 'price', 'image', 'initialStock', 'currentStock', 'stockUpdatedDate',
-    'usualBakeTime', 'todayBakeTime', 'bakeUpdatedDate', 'limitedUntil', 'tags', 'priority', 'allergens', 'soldCount',
+    'usualBakeTime', 'todayBakeTime', 'bakeUpdatedDate', 'limitedUntil', 'limitedFrom', 'tags', 'priority', 'allergens', 'soldCount',
   ],
   closures: ['id', 'startDate', 'endDate', 'type', 'openTime', 'closeTime', 'message'],
   notices: ['id', 'title', 'body', 'category', 'publishDate', 'endDate', 'important', 'priority', 'image'],

@@ -257,7 +257,11 @@ export function computeState(raw, now) {
     holiday: { label: '休業中', name: null, image: settings.imageHoliday, text: settings.textClosed },
   }[screen];
 
-  const breads = sortBreads((raw.breads ?? []).map((b) => computeBread(b, now)));
+  // 期間限定の開始日より前のパンは、まだ表示しない。
+  // 開始日を決めてある限定パンは、終了日を過ぎたら出さない。
+  const t = now.instant.getTime();
+  const started = (raw.breads ?? []).filter((b) => !b.limitedFrom || (new Date(b.limitedFrom).getTime() <= t && !(b.limitedUntil && new Date(b.limitedUntil).getTime() < t)));
+  const breads = sortBreads(started.map((b) => computeBread(b, now)));
 
   const state = {
     now: { date: now.date, time: `${pad(Math.floor(now.minutes / 60))}:${pad(now.minutes % 60)}`, weekday: WEEKDAYS[now.weekday], demo: now.overridden },
@@ -272,6 +276,8 @@ export function computeState(raw, now) {
     // 店舗情報ページ用。人が管理画面で入力する設定（AI は書き換えない）
     shop: { open: settings.openTime ?? null, close: settings.closeTime ?? null, closedDays: settings.closedDays ?? [], photoUrl: mediaUrl(settings.imageShop), title: settings.shopTitle ?? null, address: settings.shopAddress ?? null, phone: settings.shopPhone ?? null },
     ranking: computeRanking(breads),
+    // 下層ページの背景写真（人が管理画面で登録。未設定は null）
+    heroes: { news: mediaUrl(settings.heroNews), breads: mediaUrl(settings.heroBreads), faq: mediaUrl(settings.heroFaq), shop: mediaUrl(settings.heroShop) },
     brand: { name: settings.shopName ?? null, logoUrl: mediaUrl(settings.imageLogo) },
     sample: true, // サイト全体に「サンプルサイトです」を出す
   };

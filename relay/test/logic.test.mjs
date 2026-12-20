@@ -163,3 +163,14 @@ test('computeRanking: 売れた数の多い順に上位3つ、0個は載せな�
   assert.deepEqual(r.map((x) => [x.rank, x.id]), [[1, 'b'], [2, 'd'], [3, 'a']]);
   assert.deepEqual(computeRanking([mk('a', 0)]), []);
 });
+
+test('computeState: 期間限定の開始日より前のパンは出さない', () => {
+  const xmas = { id: 'x', name: 'シュトーレン', price: 780, image: img('x'), initialStock: 12, usualBakeTime: '08:00', tags: ['期間限定'], limitedFrom: '2026-12-23T15:00:00.000Z', limitedUntil: '2026-12-25T15:00:00.000Z', priority: 1, allergens: [] };
+  const r = { ...raw, breads: [...breads, xmas] };
+  const before = computeState(r, resolveNow(new Date(), { date: '2026-12-23', at: '12:00' }));
+  assert.ok(!before.breads.some((b) => b.id === 'x'));
+  const during = computeState(r, resolveNow(new Date(), { date: '2026-12-24', at: '12:00' }));
+  assert.ok(during.breads.some((b) => b.id === 'x'));
+  const after = computeState(r, resolveNow(new Date(), { date: '2026-12-26', at: '12:00' }));
+  assert.ok(!after.breads.some((b) => b.id === 'x'));
+});
