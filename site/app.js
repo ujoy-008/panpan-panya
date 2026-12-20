@@ -54,6 +54,7 @@ function demoParams() {
 }
 
 /* ---------- データの取得 ---------- */
+const CACHE_KEY = 'panya-last-state';
 async function poll() {
   clearTimeout(app.pollTimer);
   if (document.hidden) { setLive('paused'); return; } // 見えていないタブでは取得しない（無料枠の節約）
@@ -63,6 +64,7 @@ async function poll() {
     if (!res.ok) throw new Error(String(res.status));
     const data = await res.json();
     detectChanges(data);
+    if (!qs) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (_) { /* 保存できなくても動く */ } }
     app.data = data;
     app.lastOk = new Date();
     app.error = false;
@@ -72,7 +74,13 @@ async function poll() {
   } catch (e) {
     app.error = true;
     setLive('error');
-    if (!app.data) view.innerHTML = errorView();
+    if (!app.data) {
+      // 取得に失敗したあいだは、前回取れたデータで表示を続ける（無ければ空白）
+      let cached = null;
+      try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (_) { cached = null; }
+      if (cached) { app.data = cached; renderChrome(); updateView(); }
+      else view.innerHTML = errorView();
+    }
   }
   app.pollTimer = setTimeout(poll, POLL_MS);
 }
@@ -134,26 +142,42 @@ function renderChrome() {
   label.textContent = d.status;
   label.dataset.screen = d.screen;
   applyBrand(d.brand);
+  applyBand(d.shop);
   tickClock();
 }
 // 店名とロゴは microCMS の設定から。未設定のあいだは、組み込みの表示のまま
+// 下の帯の背景は、microCMS の店舗写真。未設定のあいだは組み込みの写真
+function applyBand(shop) {
+  // 一文目は、店舗情報の見出しと同じ microCMS の項目（二文目は固定）
+  $('#bandTitle').textContent = shop?.title ?? '';
+  if (!shop?.photoUrl) return;
+  const u = `${shop.photoUrl}?w=1400&fm=webp&q=75`;
+  ['#bandImg', '#bandImgBlur'].forEach((sel) => { const i = $(sel); if (i && i.getAttribute('src') !== u) i.src = u; });
+}
+function brandName() { return app.data?.brand?.name || ''; }
+function setTitle() {
+  const t = PAGES[app.route] ? `${PAGES[app.route].title}｜` : '';
+  document.title = brandName() ? `${t}${brandName()}（サンプルサイト）` : (t ? t.slice(0, -1) : 'サンプルサイト');
+}
 function applyBrand(b) {
   if (!b) return;
+  const bn = b.name ?? '';
+  document.querySelectorAll('[data-brand]').forEach((e) => { if (e.textContent !== bn) e.textContent = bn; });
+  setTitle();
   document.querySelectorAll('.brand').forEach((a) => {
-    if (b.name) {
-      const n = a.querySelector('.brand-name');
-      if (n && n.textContent !== b.name) n.textContent = b.name;
-      a.setAttribute('aria-label', `${b.name} ホーム`);
-    }
+    const n = a.querySelector('.brand-name');
+    if (n && n.textContent !== bn) n.textContent = bn;
+    a.setAttribute('aria-label', bn ? `${bn} ホーム` : 'ホーム');
+    a.classList.toggle('has-logo', Boolean(b.logoUrl)); // ロゴに店名の文字が入っている前提で、文字は画面から隠す
     if (b.logoUrl) {
-      const u = `${b.logoUrl}?h=72&fm=webp&q=85`;
+      const u = `${b.logoUrl}?h=160&fm=webp&q=85`;
       let img = a.querySelector('img.brand-logo');
       if (!img) {
         img = document.createElement('img');
         img.className = 'brand-logo';
         img.alt = '';
-        img.height = 36;
-        a.querySelector('svg.brand-logo')?.replaceWith(img);
+        img.height = 72;
+        a.prepend(img);
       }
       if (img.getAttribute('src') !== u) img.src = u;
     }
@@ -161,10 +185,36 @@ function applyBrand(b) {
 }
 function tickClock() {
   const d = app.data;
-  if (d?.now?.demo) { $('#clock').textContent = d.now.time; return; }
-  $('#clock').textContent = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+  const t = d?.now?.demo ? d.now.time : new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+  $('#clockText').textContent = t;
+  const [h, m] = t.split(':').map(Number);
+  if (Number.isFinite(h)) {
+    $('#clkH').setAttribute('transform', `rotate(${h * 30 + m * 0.5} 13 13.5)`);
+    $('#clkM').setAttribute('transform', `rotate(${m * 6} 13 13.5)`);
+  }
+  $('#clock').setAttribute('aria-label', `日本時間 ${t}`);
 }
 setInterval(tickClock, 1000);
+
+/* ---------- ヘッダーのメニュー：飾りとアニメーション ---------- */
+const GD_HTML = `<span class="gd" aria-hidden="true"><i class="gd-bar"></i>
+  <svg class="gd-house" viewBox="0 0 28 27"><path d="M1.5 14.7 13.6 4.1 26.5 14.7M4.6 12.4v13.3h18.6V12.3M10.9 25.7v-8.5h5.6v8.5M20 9.3V4.8h3.1v7.1"/></svg>
+  <svg class="gd-bread" viewBox="0 0 24 30"><path d="M8.7 20.6c-3 .5-5.9-1.2-5.8-4a4 4 0 0 1 .9-6.4C3.2 7.7 5 5.2 7.7 5c.7-2.1 3.7-3.3 6-1.7 2.9-.5 5.2 1.3 5.5 3.9a4.1 4.1 0 0 1 2.1 5.6c2.3 3.8-.7 8-4.7 7.4"/><path d="M10.8 26.2c.7-4.2.9-7.9.3-12.5m.4 5.1c-1.5-.6-2.6-1.7-3.3-3.1m3.8 1.8c1.3-.7 2.4-1.7 3.2-3.1"/></svg>
+  <svg class="gd-sun" viewBox="0 0 23 23"><path d="M15.5 11.3c0 2.4-1.9 4.3-4.2 4.3-2.4 0-4.4-1.9-4.4-4.2s1.9-4.4 4.3-4.5c2.3 0 4.3 1.9 4.3 4.4Z"/><path d="m11.3 2.1-.1 2.3m6.6.6-1.6 1.6m4.7 4.2-2.4.3m-.6 6.3-1.7-1.3m-4.5 4.6-.1-2.3m-6.6-.3 1.6-1.7m-4.5-4.8 2.4-.1M5 5.1l1.5 1.6"/></svg>
+</span><span class="gr" aria-hidden="true"></span>`;
+document.querySelectorAll('.gnav a').forEach((a) => {
+  a.insertAdjacentHTML('afterbegin', GD_HTML);
+  // 押したところから波紋が広がる
+  a.addEventListener('pointerdown', (e) => {
+    const b = a.getBoundingClientRect();
+    a.style.setProperty('--rx', `${e.clientX - b.left}px`);
+    a.style.setProperty('--ry', `${e.clientY - b.top}px`);
+    a.classList.remove('is-rip');
+    void a.offsetWidth; // アニメーションをやり直す
+    a.classList.add('is-rip');
+  });
+  a.addEventListener('animationend', (e) => { if (e.animationName === 'gnav-rip') a.classList.remove('is-rip'); });
+});
 
 /* ---------- ルーティング ---------- */
 const ROUTES = { '': 'home', news: 'news', breads: 'breads', shop: 'shop', faq: 'faq', dummy: 'dummy' };
@@ -175,13 +225,15 @@ function parseRoute() {
 function go() {
   const r = parseRoute();
   app.route = r.name;
+  document.body.dataset.route = r.name;
   app.sub = r.sub;
   document.querySelectorAll('.gnav a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.route === r.name));
-  document.querySelectorAll('.gnav a[aria-current]').forEach((a) => a.setAttribute('aria-current', 'page'));
+  document.querySelectorAll('.gnav a[aria-current]').forEach((a) => { a.setAttribute('aria-current', 'page'); a.classList.add('just-current'); setTimeout(() => a.classList.remove('just-current'), 900); });
   closeMenu();
   stopRotate();
   view.innerHTML = PAGES[r.name].shell();
-  document.title = `${PAGES[r.name].title}｜やさしいパン屋（サンプルサイト）`;
+  applyBrand(app.data?.brand);
+  setTitle();
   window.scrollTo({ top: 0, behavior: 'instant' });
   updateView(true);
   view.focus({ preventScroll: true });
@@ -225,7 +277,8 @@ function skeletonCards(n) {
 }
 
 /* ---------- ホーム ---------- */
-const HERO_FALLBACK = 'assets/hero-home.jpg';
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; // 画像が未設定のときは、何も表示しない
+const HERO_FALLBACK = BLANK;
 function nowCard(d) {
   const open = ['morning', 'noon', 'evening'].includes(d.screen);
   const meta = [];
@@ -233,8 +286,8 @@ function nowCard(d) {
   if (d.nextOpen) meta.push(`次の営業日 <b>${Number(d.nextOpen.date.slice(5, 7))}月${Number(d.nextOpen.date.slice(8))}日（${d.nextOpen.weekday.slice(0, 1)}）${hm(d.nextOpen.open)}〜</b>`);
   const kicker = { morning: 'GOOD MORNING', noon: 'LUNCH TIME', evening: 'GOOD EVENING', beforeOpen: 'BEFORE OPEN', afterClose: 'CLOSED', holiday: 'HOLIDAY' }[d.screen];
   return `<p class="now-kicker">${kicker}</p>
-    <p class="now-title">${esc(open ? `いまは「${d.sign.name ?? ''}」の時間` : d.status)}</p>
-    <p class="now-text">${esc(d.closureMessage ?? d.sign.text ?? '焼きたてのパンが並んでいます。')}</p>
+    <p class="now-title">${esc(open ? (d.sign.name ?? '') : d.status)}</p>
+    <p class="now-text">${esc(d.closureMessage ?? d.sign.text ?? '')}</p>
     ${meta.length ? `<p class="now-meta">${meta.join('<br>')}</p>` : ''}`;
 }
 function setHero(url) {
@@ -267,11 +320,11 @@ function homeShell() {
       <p class="hero-sub">焼きたてのパンで、<br>しあわせなひとときを。</p>
       ${wave}
     </div>
-    <div class="now-card" id="nowCard" aria-live="polite"><p class="now-kicker">LOADING</p><p class="now-title">お店の様子を確認中…</p></div>
+    <div class="now-card" id="nowCard" aria-live="polite"></div>
   </section>
   <div id="strip"></div>
   <section class="home-news" aria-labelledby="homeNewsTitle">
-    <div class="news-visual" id="newsVisual"><img src="assets/coffee.jpg" alt=""></div>
+    <div class="news-visual" id="newsVisual"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""></div>
     <div>
       <div class="news-head">
         <h2 id="homeNewsTitle"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 16v8h5l12 7V9L12 16H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 24l2 8h4l-2-7M29 14a8 8 0 0 1 0 12M32 10a13 13 0 0 1 0 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>お知らせ</h2>
@@ -294,7 +347,7 @@ function homeShell() {
       <h2 id="voiceTitle">${micIcon}声の履歴</h2>
       <p>スタッフが AI に話しかけて、パンの台帳（microCMS）を更新した記録です。話した言葉そのものは表示しません。</p>
     </div>
-    <ul class="voice-list" id="voice"><li class="voice-empty">読み込み中…</li></ul>
+    <ul class="voice-list" id="voice"></ul>
   </section>`;
 }
 
@@ -319,7 +372,7 @@ function homeUpdate(d, force) {
             <span class="news-title">${n.important ? '<span class="tag-important">重要</span>' : ''}${esc(n.title)}</span>
             ${chev}
           </button><span class="bar"></span></li>`).join('')
-      : '<li class="voice-empty" style="padding:20px 0">現在お知らせはありません。</li>';
+      : '';
     app.rotIndex = Math.min(app.rotIndex, Math.max(notices.length - 1, 0));
     startRotate(notices);
   }
@@ -332,7 +385,7 @@ function homeUpdate(d, force) {
     <button class="pick" type="button" data-bread="${esc(b.id)}">
       <div class="pick-img"><img src="${img(b.imageUrl, 560)}" alt="" loading="lazy"></div>
       <p class="pick-name">${esc(b.name)}</p><p class="pick-price">${yen(b.price)}</p>
-    </button>`).join('') : '<p class="empty">いまはおすすめのパンがありません。</p>';
+    </button>`).join('') : '';
 
   // 本日のパン
   $('#todayTitle').textContent = closed ? 'パンのラインナップ' : '本日のパン';
@@ -344,7 +397,7 @@ function homeUpdate(d, force) {
   // 声の履歴
   $('#voice').innerHTML = d.history.length
     ? d.history.map((h) => `<li class="${app.newHistory.has(h.text) ? 'is-new' : ''}"><span class="voice-time">${esc(h.time)}</span><span>${esc(h.text.replace(/^\d{1,2}:\d{2}\s*/, ''))}</span></li>`).join('')
-    : '<li class="voice-empty">まだ記録はありません。</li>';
+    : '';
 }
 
 // ホームのお知らせ：5秒ごとに上から順に切り替え、左の写真も替える
@@ -361,7 +414,7 @@ function startRotate(notices) {
       if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
     });
     const n = notices[i];
-    const src = n.imageUrl ? img(n.imageUrl, 700) : 'assets/coffee.jpg';
+    const src = n.imageUrl ? img(n.imageUrl, 700) : 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
     const old = visual.querySelector('img:last-of-type');
     if (old?.getAttribute('src') !== src) {
       const im = new Image();
@@ -413,11 +466,11 @@ const newsPage = {
     lastNews = sig;
     $('#newsRows').innerHTML = d.notices.length ? d.notices.map((n) => `<li>
       <button type="button" data-notice="${esc(n.id)}">
-        <img class="nr-img" src="${n.imageUrl ? img(n.imageUrl, 300) : 'assets/coffee.jpg'}" alt="" loading="lazy">
+        <img class="nr-img" src="${n.imageUrl ? img(n.imageUrl, 300) : 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}" alt="" loading="lazy">
         <span><span class="nr-date">${dot(n.date)}</span>${n.category ? `<span class="nr-cat">${esc(n.category)}</span>` : ''}
           <p class="nr-title">${n.important ? '<span class="tag-important">重要</span>' : ''}${esc(n.title)}</p></span>
         ${chev}
-      </button></li>`).join('') : '<li class="empty">現在お知らせはありません。</li>';
+      </button></li>`).join('') : '';
   },
 };
 
@@ -437,7 +490,7 @@ const breadsPage = {
       .map((f) => `<button class="chip" type="button" data-filter="${f}" aria-pressed="${app.filter === f}">${f}（${count(f)}）</button>`).join('');
     const list = app.filter === 'すべて' ? d.breads : d.breads.filter((b) => b.tags.includes(app.filter));
     $('#count').textContent = `全${d.breads.length}品`;
-    $('#lineup').innerHTML = list.length ? list.map((b) => card(b, { line: true })).join('') : '<p class="empty">該当するパンはありません。</p>';
+    $('#lineup').innerHTML = list.length ? list.map((b) => card(b, { line: true })).join('') : '';
   },
 };
 
@@ -467,7 +520,7 @@ const MAP_SVG = `<svg viewBox="0 0 1068 268" role="img" aria-label="架空の店
   <g stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" fill="none"><path d="M0 115 H1068"/><path d="M545 0 V268"/><path d="M250 0 L330 268"/><path d="M800 0 L760 268"/></g>
   <g stroke="#E6C9A6" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round" fill="none"><path d="M545 268 V140"/></g>
   <g font-family="Noto Sans JP, sans-serif" font-size="13" fill="#8A7B70"><text x="70" y="78">こむぎ公園</text><text x="850" y="66">やさしい小学校</text><text x="560" y="250">こむぎ通り</text><text x="20" y="108">さくら通り</text><text x="440" y="200">ふわふわ川</text></g>
-  <g transform="translate(578 96)"><rect x="-6" y="-4" width="150" height="34" rx="17" fill="#fff" stroke="#E7DACB"/><text x="22" y="18" font-family="Noto Sans JP, sans-serif" font-size="13" font-weight="700" fill="#4A3426">やさしいパン屋</text><circle cx="10" cy="13" r="6" fill="#C9712F"/></g>
+  <g transform="translate(578 96)"><rect x="-6" y="-4" width="150" height="34" rx="17" fill="#fff" stroke="#E7DACB"/><text x="22" y="18" font-family="Noto Sans JP, sans-serif" font-size="13" font-weight="700" fill="#4A3426"></text><circle cx="10" cy="13" r="6" fill="#C9712F"/></g>
   <g transform="translate(545 115)"><path d="M0 0 C-14 -18 -16 -30 0 -40 C16 -30 14 -18 0 0z" fill="#C9712F"/><circle cx="0" cy="-27" r="6" fill="#fff"/></g>
   <g transform="translate(330 232)"><rect x="-26" y="-14" width="52" height="24" rx="6" fill="#6E8FB4"/><text x="0" y="3" text-anchor="middle" font-family="Noto Sans JP, sans-serif" font-size="11" font-weight="700" fill="#fff">こむぎ駅</text></g>
 </svg>`;
@@ -475,12 +528,14 @@ const shopPage = {
   title: '店舗情報',
   shell: () => `${subhero('assets/hero-shop.jpg', 'STORE INFORMATION', '店舗情報', '店舗情報', 'subhero--shop')}
     <div class="wrap">
-      <p class="shop-lead">やさしいパン屋は、<br>街の小さなパン屋です。</p>
+      <p class="shop-lead" id="shopTitle"></p>
       <div class="shop-main">
-        <div class="shop-photo"><img id="shopPhoto" src="assets/store-exterior.jpg" alt="お店の外観" width="525" height="445"></div>
+        <div class="shop-photo"><img id="shopPhoto" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="525" height="445"></div>
         <ul class="shop-info">
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-            <div><h3>住所</h3><p>東京都やさしい区こむぎ町1-2-3<small>※架空の住所です。実在しません。</small></p></div></li>
+            <div><h3>住所</h3><p><span id="shopAddress"></span></p></div></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 5.2 5.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <div><h3>電話番号</h3><p id="shopPhone"></p></div></li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             <div><h3>営業時間</h3><p id="shopHours">—</p><span class="today" id="shopToday" hidden></span></div></li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -496,6 +551,9 @@ const shopPage = {
       const u = `${d.shop.photoUrl}?w=1050&fm=webp&q=78`;
       if (ph.getAttribute('src') !== u) ph.src = u;
     }
+    $('#shopTitle').textContent = d.shop?.title ?? '';
+    $('#shopAddress').textContent = d.shop?.address ?? '';
+    $('#shopPhone').textContent = d.shop?.phone ?? '';
     $('#shopHours').textContent = d.shop?.open ? `${hm(d.shop.open)} – ${hm(d.shop.close)}` : '—';
     $('#shopClosed').textContent = d.shop?.closedDays?.length ? d.shop.closedDays.join('・') : 'なし';
     const t = $('#shopToday');
@@ -508,8 +566,8 @@ const shopPage = {
 
 /* ---------- 架空のお店であることを伝えるページ ---------- */
 const DUMMY = {
-  instagram: ['Instagram はありません', 'やさしいパン屋の Instagram は存在しません。'],
-  facebook: ['Facebook はありません', 'やさしいパン屋の Facebook ページは存在しません。'],
+  instagram: ['Instagram はありません', '<span data-brand></span>の Instagram は存在しません。'],
+  facebook: ['Facebook はありません', '<span data-brand></span>の Facebook ページは存在しません。'],
   access: ['この地図の場所には、お店はありません', '住所も地図も、記事のために作った架空のものです。'],
   about: ['このサイトのしくみ', '表示しているパン・お知らせ・営業時間は、microCMS に登録した内容です。'],
 };
@@ -531,7 +589,7 @@ const dummyPage = {
         <p class="kicker">THIS IS A SAMPLE SITE</p>
         <h1>${title}</h1>
         <p>${line}</p>
-        <p>やさしいパン屋は、<strong>microCMS Advent Calendar 2026</strong> の記事のために作った<strong>架空のお店</strong>です。住所・電話番号・SNS はありません。</p>
+        <p><span data-brand></span>は、<strong>microCMS Advent Calendar 2026</strong> の記事のために作った<strong>架空のお店</strong>です。住所・電話番号・SNS はすべて架空のものです。</p>
         <p>このサイトでは、お店のスタッフが AI に話しかけるだけで、パンの在庫や焼き上がり時刻が変わるしくみを試しています。</p>
         <div class="flow" aria-label="しくみ"><span>スタッフが話す</span><i>→</i><span>Claude（Skill + MCP）</span><i>→</i><span>microCMS</span><i>→</i><span>中継（Workers）</span><i>→</i><span>このサイト</span></div>
         <div class="btn-row"><a class="solid-btn" href="#/">ホームに戻る</a><a class="ghost-btn" href="${REPO_URL}" target="_blank" rel="noopener">コードを見る（GitHub）</a></div>
@@ -616,6 +674,8 @@ menuBtn.addEventListener('click', () => {
 });
 
 function errorView() {
+  return '';
+  // eslint-disable-next-line no-unreachable
   return `<section class="dummy">${BREAD_ART}<div><h1>ただいま準備中です</h1><p>お店の情報を読み込めませんでした。少し時間をおいて、もう一度お試しください。</p><div class="btn-row"><button class="solid-btn" type="button" onclick="location.reload()">再読み込み</button></div></div></section>`;
 }
 

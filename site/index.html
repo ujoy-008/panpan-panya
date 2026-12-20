@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>やさしいパン屋（サンプルサイト）</title>
+<title>サンプルサイト</title>
 <meta name="description" content="話しかけるだけで更新される、架空のパン屋のサンプルサイトです。表示内容は microCMS から取得しています。">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FAF6F1">
@@ -18,9 +18,8 @@
 <a class="skip" href="#view">本文へ移動</a>
 <div class="page">
   <header class="header">
-    <a class="brand" href="#/" aria-label="やさしいパン屋 ホーム">
-      <svg class="brand-logo" viewBox="0 0 54 30" aria-hidden="true"><path d="M4 22c-2-6 3-14 14-16 9-2 22-2 29 3 5 4 4 10 0 13-6 4-37 5-43 0z" fill="#F3E4D3" stroke="#8B6A55" stroke-width="1.6"/><path d="M17 9c2 3 2 7 0 11M27 7c2 4 2 9 0 13M37 8c2 4 2 8 0 12" fill="none" stroke="#8B6A55" stroke-width="1.6" stroke-linecap="round"/></svg>
-      <span class="brand-name">やさしいパン屋</span>
+    <a class="brand" href="#/" aria-label="ホーム">
+      <span class="brand-name"></span>
     </a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="gnav" aria-label="メニュー"><span></span><span></span><span></span></button>
     <nav class="gnav" id="gnav" aria-label="メインメニュー">
@@ -31,8 +30,8 @@
       <a href="#/faq" data-route="faq">よくあるご質問</a>
     </nav>
     <div class="status" aria-live="polite">
-      <span class="status-label" id="statusLabel">確認中</span>
-      <time class="status-time" id="clock">--:--</time>
+      <span class="status-label" id="statusLabel"></span>
+      <time class="status-time" id="clock"><svg aria-hidden="true" viewBox="0 0 26 26" width="22" height="22" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5.4 12.1C1.4 11 2.2 5.8 5.4 4.3 8.3 2.8 17.7 2.8 20.6 4.3c3.2 1.5 4 6.7 0 7.8v8.4a2.1 2.1 0 0 1-2.1 2.1h-11a2.1 2.1 0 0 1-2.1-2.1Z" fill="#f2c58f" stroke="#8a562f" stroke-width="1.35"/><path d="M7 10.7C4.4 10 4.8 7.3 7 6.2c2.4-1.1 9.6-1.1 12 0 2.2 1.1 2.6 3.8 0 4.5v9a1.2 1.2 0 0 1-1.2 1.2H8.2A1.2 1.2 0 0 1 7 19.7Z" fill="#fff6e7"/><path d="M13 7.9v.9m0 9.5v.9m-5.1-5.7h.9m8.4 0h.9" stroke="#9e6c47" stroke-width="1"/><path id="clkH" d="M13 13.5v-3.1" stroke="#67442c" stroke-width="1.5"/><path id="clkM" d="M13 13.5V9.3" stroke="#67442c" stroke-width="1.1"/><circle cx="13" cy="13.5" r=".8" fill="#67442c"/></svg><span id="clockText">--:--</span></time>
     </div>
   </header>
 
@@ -47,15 +46,14 @@
   <main id="view" tabindex="-1"></main>
 
   <section class="band" aria-label="店舗のご案内">
-    <div class="band-photo"><img src="assets/storefront.jpg" alt="パン屋の店先" width="556" height="218" loading="lazy"></div>
-    <p class="band-copy">おいしいパンと、<br>待っています。</p>
+    <div class="band-bg" aria-hidden="true"><img class="band-img" id="bandImg" alt="" loading="lazy"><img class="band-img band-img--blur" id="bandImgBlur" alt="" loading="lazy"></div>
+    <p class="band-copy"><span id="bandTitle"></span><br>お近くにお越しの際は、<br>ぜひお立ち寄りください。</p>
     <a class="pill-btn" href="#/shop">店舗情報を見る<svg viewBox="0 0 9 15" aria-hidden="true"><path d="M1.5 1.5 7.5 7.5l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </section>
 
   <footer class="footer">
     <a class="brand" href="#/">
-      <svg class="brand-logo" viewBox="0 0 54 30" aria-hidden="true"><path d="M4 22c-2-6 3-14 14-16 9-2 22-2 29 3 5 4 4 10 0 13-6 4-37 5-43 0z" fill="#F3E4D3" stroke="#8B6A55" stroke-width="1.6"/><path d="M17 9c2 3 2 7 0 11M27 7c2 4 2 9 0 13M37 8c2 4 2 8 0 12" fill="none" stroke="#8B6A55" stroke-width="1.6" stroke-linecap="round"/></svg>
-      <span class="brand-name">やさしいパン屋</span>
+      <span class="brand-name"></span>
     </a>
     <nav class="fnav" aria-label="フッターメニュー">
       <a href="#/">ホーム</a><a href="#/news">お知らせ</a><a href="#/breads">商品紹介</a><a href="#/shop">店舗情報</a><a href="#/faq">よくあるご質問</a>
@@ -64,7 +62,7 @@
       <a href="#/dummy/instagram" aria-label="Instagram（架空）"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg></a>
       <a href="#/dummy/facebook" aria-label="Facebook（架空）"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-1.6 19.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 12 2z"/></svg></a>
     </div>
-    <p class="copy">© やさしいパン屋（架空のお店）· 表示内容は <a href="#/dummy/about">microCMS</a> から取得しています</p>
+    <p class="copy">© <span data-brand></span>（架空のお店）· 表示内容は <a href="#/dummy/about">microCMS</a> から取得しています</p>
   </footer>
 </div>
 

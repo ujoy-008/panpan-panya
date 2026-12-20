@@ -34,17 +34,53 @@ button { font: inherit; color: inherit; }
 .header { display: flex; align-items: center; gap: 24px; height: 118px; padding: 0 44px 0 36px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
 .brand-logo { width: 54px; height: 30px; }
-img.brand-logo { width: auto; max-width: 96px; height: 36px; object-fit: contain; }
+.brand.has-logo .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+img.brand-logo { width: auto; max-width: 260px; height: 72px; object-fit: contain; }
+footer img.brand-logo { height: 56px; }
 .brand-name { font-family: var(--serif); font-size: 17px; letter-spacing: .06em; color: var(--ink-soft); }
 .gnav { margin-left: auto; display: flex; gap: 26px; }
-.gnav a { font-size: 14px; font-weight: 700; text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; transition: border-color .2s, color .2s; }
-.gnav a:hover { color: var(--accent); }
-.gnav a[aria-current="page"] { border-color: var(--accent); }
-.status { display: flex; align-items: center; gap: 14px; margin-left: 56px; }
-.status-label { display: inline-block; min-width: 78px; text-align: center; padding: 3px 14px; border-radius: 999px; background: var(--closed); color: #fff; font-size: 12px; font-weight: 700; transition: background .4s; }
-.status-label[data-screen="morning"], .status-label[data-screen="noon"], .status-label[data-screen="evening"] { background: var(--open); }
-.status-label[data-screen="beforeOpen"] { background: var(--before); }
-.status-time { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.gnav a { position: relative; font-size: 14px; font-weight: 700; text-decoration: none; transition: color .2s; }
+.gd { display: none; }
+@media (min-width: 1061px) {
+  .gnav { gap: 4px; }
+  .gnav a { display: inline-flex; align-items: center; height: 44px; padding: 0 17px 0 31px; line-height: 20px; white-space: nowrap; flex-shrink: 0; -webkit-tap-highlight-color: transparent; transition: color .2s, transform .12s ease-out; }
+  .gnav a[aria-current="page"] { padding-right: 29px; }
+  .gnav a:hover, .gnav a:focus-visible { color: #805831; }
+  .gnav a:active { transform: scale(.94); }
+  .gnav a:focus-visible { outline: 2px solid #654530; outline-offset: -2px; border-radius: 22px; }
+  /* 飾り（マウスを乗せたとき・現在のページ） */
+  .gd { display: block; position: absolute; inset: 0; color: #654530; pointer-events: none; opacity: 0; transition: opacity .2s; }
+  .gnav a:hover .gd, .gnav a:focus-visible .gd, .gnav a[aria-current="page"] .gd { opacity: 1; }
+  .gd-bar { position: absolute; left: 5px; right: 0; bottom: 6px; height: 3px; border-radius: 3px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform .32s cubic-bezier(.2,.8,.2,1); }
+  .gnav a:hover .gd-bar, .gnav a:focus-visible .gd-bar, .gnav a[aria-current="page"] .gd-bar { transform: scaleX(1); }
+  .gnav a[aria-current="page"] .gd-bar { bottom: 5px; border-radius: 0; }
+  .gd svg { position: absolute; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+  .gd-house { display: none; width: 24px; height: 24px; left: 3px; bottom: 6px; stroke-width: 1.7; }
+  .gnav a[aria-current="page"] .gd-house { display: block; }
+  .gd-bread { width: 22px; height: 28px; left: 0; bottom: 4px; stroke-width: 1.2; transform: translateY(4px); opacity: 0; transition: transform .3s cubic-bezier(.2,.9,.3,1.3) .04s, opacity .2s; }
+  .gnav a[aria-current="page"] .gd-bread { left: auto; right: 6px; }
+  .gnav a:hover .gd-bread, .gnav a:focus-visible .gd-bread, .gnav a[aria-current="page"] .gd-bread { transform: none; opacity: 1; }
+  .gd-sun { width: 21px; height: 21px; top: -4px; right: 0; stroke-width: 1.15; transform: rotate(-60deg) scale(.5); opacity: 0; transition: transform .45s cubic-bezier(.2,.9,.3,1.3) .06s, opacity .2s; }
+  .gnav a:hover .gd-sun, .gnav a:focus-visible .gd-sun, .gnav a[aria-current="page"] .gd-sun { transform: none; opacity: 1; }
+  /* 押したときの波紋 */
+  .gr { position: absolute; inset: 0; overflow: hidden; border-radius: 22px; pointer-events: none; }
+  .gr::after { content: ""; position: absolute; left: var(--rx, 50%); top: var(--ry, 50%); width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #654530; opacity: 0; }
+  .gnav a.is-rip .gr::after { animation: gnav-rip .55s ease-out; }
+  /* ページが切り替わった直後、現在のページの印を描く */
+  .gnav a.just-current .gd-bar { animation: gnav-draw .5s cubic-bezier(.2,.8,.2,1) both; }
+  .gnav a.just-current .gd-house { animation: gnav-pop .5s cubic-bezier(.2,.9,.3,1.4) both; }
+  .gnav a.just-current .gd-sun { animation: gnav-spin .7s cubic-bezier(.2,.9,.3,1.2) both; }
+}
+@keyframes gnav-rip { from { opacity: .22; transform: scale(1); } to { opacity: 0; transform: scale(16); } }
+@keyframes gnav-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes gnav-pop { 0% { transform: scale(.4) translateY(4px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes gnav-spin { from { transform: rotate(-120deg) scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 1060px) { .gnav a:hover { color: var(--accent); } }
+.status { display: flex; align-items: center; gap: 12px; margin-left: 56px; }
+.status-label, .status-time { display: inline-flex; align-items: center; justify-content: center; height: 36px; width: 96px; border-radius: 999px; border: 1px solid #dbc4a9; background: #fff1df; color: #67442c; font-size: 16px; line-height: 1; font-weight: 700; white-space: nowrap; transition: background .4s, border-color .4s, color .4s; }
+.status-label[data-screen="morning"], .status-label[data-screen="noon"], .status-label[data-screen="evening"] { border-color: #a0b79a; background: #e4efdf; color: #345239; }
+.status-time { gap: 4px; padding: 0 10px; letter-spacing: .025em; font-variant-numeric: tabular-nums; }
+.status-time svg { flex-shrink: 0; }
 .menu-btn { display: none; }
 
 /* サンプル表記と更新状況 */
@@ -62,7 +98,7 @@ img.brand-logo { width: auto; max-width: 96px; height: 36px; object-fit: contain
 main:focus { outline: none; }
 
 /* ヒーロー */
-.hero { position: relative; height: 641px; overflow: hidden; color: #fff; }
+.hero { position: relative; height: 641px; overflow: hidden; color: #fff; background: #7a6252; }
 .hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transition: opacity 1.2s ease; }
 .hero-bg.is-next { opacity: 0; }
 .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(48,28,14,.62) 0%, rgba(48,28,14,.28) 42%, rgba(48,28,14,0) 70%); pointer-events: none; }
@@ -72,7 +108,7 @@ main:focus { outline: none; }
 .wave { display: block; width: 281px; height: 22px; margin-top: 18px; }
 .now-card { position: absolute; z-index: 1; right: 36px; bottom: 36px; width: 390px; padding: 18px 20px; border-radius: 16px; background: rgba(255,251,246,.92); color: var(--ink); box-shadow: var(--shadow); backdrop-filter: blur(6px); }
 .now-kicker { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .16em; color: var(--accent); }
-.now-title { margin: 4px 0 6px; font-family: var(--serif); font-size: 22px; line-height: 1.45; font-weight: 700; }
+.now-title { margin: 4px 0 6px; font-family: inherit; font-size: 22px; line-height: 1.45; font-weight: 700; }
 .now-text { margin: 0; font-size: 13px; color: var(--ink-soft); }
 .now-meta { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--ink-soft); }
 .now-meta b { color: var(--ink); }
@@ -93,10 +129,10 @@ main:focus { outline: none; }
 
 /* 見出し */
 .sec { padding: 56px 72px; }
-.sec-title { display: flex; align-items: center; justify-content: center; gap: 26px; margin: 0 0 34px; font-size: 20px; font-weight: 700; letter-spacing: .1em; }
-.sec-title::before, .sec-title::after { content: ""; width: 37px; height: 1.25px; background: var(--ink-soft); }
+.sec-title { display: flex; align-items: center; justify-content: flex-start; gap: 26px; margin: 0 0 34px; font-size: 20px; font-weight: 700; letter-spacing: .1em; }
+.sec-title::after { content: ""; width: 37px; height: 1.25px; background: var(--ink-soft); }
 .sec-title--left { justify-content: flex-start; }
-.sec-lead { margin: -22px 0 30px; text-align: center; font-size: 13px; color: var(--ink-soft); }
+.sec-lead { margin: -22px 0 30px; text-align: left; font-size: 13px; color: var(--ink-soft); }
 
 /* 閉店時の案内 */
 .notice-strip { margin: 0; padding: 12px 72px; background: #FFF1E2; color: #8A4B22; font-size: 14px; font-weight: 700; display: flex; gap: 10px; align-items: center; }
@@ -129,7 +165,7 @@ main:focus { outline: none; }
 .tag-important { display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: 4px; font-size: 11px; color: #fff; background: var(--important); vertical-align: 2px; }
 
 /* おすすめのパン（横並び） */
-.picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 245px)); justify-content: center; gap: 25px; }
+.picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 245px)); justify-content: start; gap: 25px; }
 .pick { padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
 .pick-img { aspect-ratio: 263 / 232; border-radius: 14px; overflow: hidden; background: #EFE3D6; }
 .pick-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
@@ -221,7 +257,7 @@ main:focus { outline: none; }
 @keyframes fade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
 /* 店舗情報 */
-.shop-lead { margin: 40px 0 36px; font-size: 28px; font-weight: 700; line-height: 1.6; letter-spacing: .04em; }
+.shop-lead { white-space: pre; margin: 40px 0 36px; font-size: 28px; font-weight: 700; line-height: 1.6; letter-spacing: .04em; }
 .shop-main { display: grid; grid-template-columns: 525px 1fr; gap: 54px; align-items: center; margin-bottom: 42px; }
 .shop-photo { border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
 .shop-info { list-style: none; margin: 0; padding: 0; display: grid; gap: 34px; }
@@ -254,11 +290,18 @@ main:focus { outline: none; }
 .ghost-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 26px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-weight: 700; text-decoration: none; }
 
 /* 店舗情報バナー */
-.band { position: relative; display: grid; grid-template-columns: 556px 1fr auto; align-items: center; height: 218px; padding-right: 75px; background: var(--peach); }
-.band-photo { position: relative; height: 218px; overflow: hidden; }
-.band-photo img { width: 100%; height: 100%; object-fit: cover; }
-.band-photo::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 124px; background: linear-gradient(90deg, rgba(246,220,198,0), var(--peach)); }
-.band-copy { margin: 0 0 0 2px; font-size: 24px; font-weight: 700; line-height: 1.75; letter-spacing: .08em; }
+.band { position: relative; display: grid; grid-template-columns: 17% auto 1fr; align-items: center; column-gap: 28px; height: 240px; padding-right: 48px; background: var(--peach); overflow: hidden; isolation: isolate; }
+.band-bg { position: absolute; inset: 0; z-index: -1; }
+.band-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* 右側だけぼかす：ぼかした同じ写真を重ね、左から右へだんだん見えるようにする */
+.band-img--blur { filter: blur(9px) saturate(1.05); transform: scale(1.06); -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 20%); mask-image: linear-gradient(90deg, transparent 4%, #000 20%); }
+.band-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(246,220,198,0) 4%, rgba(246,220,198,.74) 22%, rgba(246,220,198,.82) 80%); }
+#bandTitle { white-space: pre-line; }
+.band-copy { grid-column: 2; }
+.band .pill-btn { justify-self: end; }
+/* 下の帯は、ホームだけに出す */
+body:not([data-route="home"]) .band { display: none; }
+.band-copy { margin: 0 0 0 2px; font-size: 23px; font-weight: 700; line-height: 1.75; letter-spacing: .08em; }
 .pill-btn { display: inline-flex; align-items: center; gap: 12px; padding: 20px 34px; border-radius: 999px; background: #7A4A2E; color: #fff; font-weight: 700; text-decoration: none; box-shadow: 0 8px 20px rgba(122,74,46,.25); transition: transform .2s, background .2s; }
 .pill-btn:hover { transform: translateY(-2px); background: #6A3E25; }
 .pill-btn svg { width: 9px; height: 15px; }
@@ -319,10 +362,11 @@ main:focus { outline: none; }
 @media (max-width: 1060px) {
   .page { margin: 0; border-radius: 0; }
   .header { height: 72px; padding: 0 18px; gap: 12px; }
+  img.brand-logo { height: 44px; max-width: 150px; }
+  footer img.brand-logo { height: 40px; }
   .brand-name { font-size: 15px; }
   .status { margin-left: auto; gap: 8px; }
-  .status-label { min-width: 0; padding: 2px 10px; }
-  .status-time { font-size: 16px; }
+  .status-label, .status-time { width: 88px; font-size: 14px; }
   .menu-btn { display: grid; gap: 5px; width: 42px; height: 42px; place-content: center; border: 0; background: none; cursor: pointer; order: 3; }
   .menu-btn span { display: block; width: 22px; height: 2px; background: var(--ink); transition: transform .3s, opacity .3s; }
   .menu-btn[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
@@ -331,7 +375,7 @@ main:focus { outline: none; }
   .gnav { position: absolute; top: 72px; left: 0; right: 0; z-index: 20; flex-direction: column; gap: 0; padding: 8px 18px 18px; background: var(--bg); border-bottom: 1px solid var(--line); box-shadow: 0 14px 20px rgba(0,0,0,.06); display: none; }
   .gnav.is-open { display: flex; }
   .gnav a { padding: 14px 4px; border-bottom: 1px solid var(--line); }
-  .gnav a[aria-current="page"] { color: var(--accent); border-color: var(--line); }
+  .gnav a[aria-current="page"] { color: var(--accent); }
   .header { position: relative; }
   .sample-bar { padding: 8px 18px; flex-wrap: wrap; }
   .live { margin-left: 0; }
@@ -359,16 +403,16 @@ main:focus { outline: none; }
   .nr-title { font-size: 15px; }
   .faq summary { font-size: 16px; padding: 20px 2px; }
   .faq .a { padding-left: 32px; font-size: 14px; }
-  .shop-lead { font-size: 21px; margin: 24px 0; }
+  .shop-lead { font-size: 21px; margin: 24px 0; white-space: pre-line; text-wrap: balance; }
   .shop-main { grid-template-columns: 1fr; gap: 28px; }
   .shop-info p { font-size: 16px; }
   .dummy { grid-template-columns: 1fr; padding: 36px 18px; gap: 20px; }
   .dummy svg { max-width: 220px; margin: 0 auto; }
   .dummy h1 { font-size: 26px; }
-  .band { grid-template-columns: 1fr; height: auto; padding: 0 0 28px; text-align: center; }
-  .band-photo { height: 180px; }
-  .band-photo::after { top: auto; left: 0; width: auto; height: 80px; background: linear-gradient(180deg, rgba(246,220,198,0), var(--peach)); }
-  .band-copy { margin: 12px 0 16px; font-size: 20px; }
+  .band { grid-template-columns: 1fr; height: auto; padding: 150px 16px 28px; text-align: center; }
+  .band-img--blur { -webkit-mask-image: linear-gradient(180deg, transparent 25%, #000 60%); mask-image: linear-gradient(180deg, transparent 25%, #000 60%); }
+  .band-bg::after { background: linear-gradient(180deg, rgba(246,220,198,0) 30%, rgba(246,220,198,.85) 70%); }
+  .band-copy { grid-column: 1; margin: 12px 0 16px; font-size: 20px; }
   .band .pill-btn { justify-self: center; }
   .footer { grid-template-columns: 1fr; justify-items: center; padding: 28px 18px 18px; }
   .fnav { flex-wrap: wrap; justify-content: center; gap: 12px 20px; }

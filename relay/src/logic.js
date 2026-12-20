@@ -238,9 +238,9 @@ export function computeState(raw, now) {
   const closureMessage = day.full?.message ?? hours.change?.message ?? null;
 
   const SIGN = {
-    morning: { label: '営業中', name: settings.nameMorning, image: settings.imageMorning, text: null },
-    noon: { label: '営業中', name: settings.nameNoon, image: settings.imageNoon, text: null },
-    evening: { label: '営業中', name: settings.nameEvening, image: settings.imageEvening, text: null },
+    morning: { label: '営業中', name: settings.nameMorning, image: settings.imageMorning, text: settings.textMorning ?? null },
+    noon: { label: '営業中', name: settings.nameNoon, image: settings.imageNoon, text: settings.textNoon ?? null },
+    evening: { label: '営業中', name: settings.nameEvening, image: settings.imageEvening, text: settings.textEvening ?? null },
     beforeOpen: { label: '開店前', name: null, image: settings.imageBeforeOpen, text: settings.textBeforeOpen },
     afterClose: { label: '閉店後', name: null, image: settings.imageClosed, text: settings.textClosed },
     holiday: { label: '休業中', name: null, image: settings.imageHoliday, text: settings.textClosed },
@@ -259,7 +259,7 @@ export function computeState(raw, now) {
     breads,
     history: summarizeHistory(raw.logs),
     // 店舗情報ページ用。人が管理画面で入力する設定（AI は書き換えない）
-    shop: { open: settings.openTime ?? null, close: settings.closeTime ?? null, closedDays: settings.closedDays ?? [], photoUrl: mediaUrl(settings.imageShop) },
+    shop: { open: settings.openTime ?? null, close: settings.closeTime ?? null, closedDays: settings.closedDays ?? [], photoUrl: mediaUrl(settings.imageShop), title: settings.shopTitle ?? null, address: settings.shopAddress ?? null, phone: settings.shopPhone ?? null },
     brand: { name: settings.shopName ?? null, logoUrl: mediaUrl(settings.imageLogo) },
     sample: true, // サイト全体に「サンプルサイトです」を出す
   };

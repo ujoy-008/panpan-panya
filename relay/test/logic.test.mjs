@@ -134,7 +134,9 @@ test('お知らせに日本時間の掲載日、店舗情報に通常の営業�
   const notices = [{ id: '1', title: 'A', publishDate: '2026-12-11T15:30:00.000Z' }];
   const s = state('2026-12-13', '12:00', { ...raw, notices });
   assert.equal(s.notices[0].date, '2026-12-12');
-  assert.deepEqual(s.shop, { open: '08:00', close: '18:00', closedDays: ['月曜日'], photoUrl: null });
+  assert.deepEqual(s.shop, { open: '08:00', close: '18:00', closedDays: ['月曜日'], photoUrl: null, title: null, address: null, phone: null });
+  const info = state('2026-12-13', '12:00', { ...raw, settings: { ...raw.settings, shopTitle: 'T', shopAddress: 'A', shopPhone: '00-0000-0000' }, notices });
+  assert.deepEqual([info.shop.title, info.shop.address, info.shop.phone], ['T', 'A', '00-0000-0000']);
   const withPhoto = state('2026-12-13', '12:00', { ...raw, settings: { ...raw.settings, imageShop: { url: 'https://images.microcms-assets.io/x.jpg' } }, notices });
   assert.equal(withPhoto.shop.photoUrl, 'https://images.microcms-assets.io/x.jpg');
 });
@@ -144,4 +146,13 @@ test('店名とロゴ画像を返す（未設定なら null）', () => {
   assert.deepEqual(none.brand, { name: null, logoUrl: null });
   const set = state('2026-12-13', '12:00', { ...raw, settings: { ...raw.settings, shopName: 'テストベーカリー', imageLogo: { url: 'https://images.microcms-assets.io/logo.png' } } });
   assert.deepEqual(set.brand, { name: 'テストベーカリー', logoUrl: 'https://images.microcms-assets.io/logo.png' });
+});
+
+test('営業中の補足文は時間帯ごとの設定から返す（未設定なら null）', () => {
+  const none = state('2026-12-13', '09:00', raw);
+  assert.equal(none.sign.text, null);
+  const set = { ...raw, settings: { ...raw.settings, textMorning: '朝の一言', textNoon: '昼の一言', textEvening: '夕方の一言' } };
+  assert.equal(state('2026-12-13', '09:00', set).sign.text, '朝の一言');
+  assert.equal(state('2026-12-13', '12:00', set).sign.text, '昼の一言');
+  assert.equal(state('2026-12-13', '16:00', set).sign.text, '夕方の一言');
 });
