@@ -428,7 +428,7 @@ function homeUpdate(d, force) {
 
   // 声の履歴
   $('#voice').innerHTML = d.history.length
-    ? d.history.map((h) => `<li class="${app.newHistory.has(h.text) ? 'is-new' : ''}"><span class="voice-time">${esc(h.time)}</span><span>${esc(h.text.replace(/^\d{1,2}:\d{2}\s*/, ''))}</span></li>`).join('')
+    ? d.history.map((h) => `<li class="${app.newHistory.has(h.text) ? 'is-new' : ''}"><span class="voice-time">${esc(h.time)}</span><span>${esc(h.text.replace(/^(\d{1,2}月\d{1,2}日\s*)?\d{1,2}:\d{2}\s*/, ''))}</span></li>`).join('')
     : '';
 }
 

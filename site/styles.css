@@ -139,7 +139,7 @@ main:focus { outline: none; }
 /* ホームのお知らせ（自動切り替え） */
 .home-news { display: grid; grid-template-columns: 335px 1fr; gap: 56px; padding: 56px 72px 40px; align-items: start; }
 .news-visual { position: relative; aspect-ratio: 3 / 2; border-radius: 16px; overflow: hidden; background: #EFE3D6; box-shadow: var(--shadow); }
-.news-visual::before { content: ''; position: absolute; inset: -20px; background: var(--bg, none) center / cover; filter: blur(22px) saturate(1.1); opacity: .55; transition: background-image .7s ease; }
+.news-visual::before { content: ''; position: absolute; inset: -20px; background: var(--bg, none) center / cover; filter: blur(22px) saturate(1.1); opacity: 1; transition: background-image .7s ease; }
 .news-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity .7s ease, transform 6s ease; }
 .news-visual img.is-out { opacity: 0; }
 .news-visual img.is-in { transform: none; }
@@ -219,7 +219,7 @@ main:focus { outline: none; }
 .voice-list li { display: flex; gap: 14px; align-items: center; padding: 10px 16px; border-radius: 12px; background: rgba(255,255,255,.75); font-size: 14px; }
 .voice-list li.is-new { animation: slidein .7s ease; background: #fff; box-shadow: 0 4px 14px rgba(160,100,50,.15); }
 @keyframes slidein { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-.voice-time { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.voice-time { white-space: nowrap; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 .voice-empty { color: var(--ink-soft); font-size: 13px; }
 
 /* 商品紹介 */

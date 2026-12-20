@@ -119,8 +119,8 @@ test('声の履歴: 操作の種類とパン名だけから要約し、話した
     { operatedAt: '2026-12-13T01:31:00.000Z', operationType: ['おすすめの変更'], breadName: '全件（4件）' },
   ];
   const h = summarizeHistory(logs);
-  assert.equal(h[0].text, '10:32 クロワッサンを在庫更新');
-  assert.equal(h[1].text, '10:31 全件（4件）のおすすめを変更');
+  assert.equal(h[0].text, '12月13日 10:32 クロワッサンを在庫更新');
+  assert.equal(h[1].text, '12月13日 10:31 全件（4件）のおすすめを変更');
   assert.equal(JSON.stringify(h).includes('秘密'), false);
 });
 

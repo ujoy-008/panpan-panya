@@ -197,7 +197,9 @@ export function summarizeHistory(logs) {
     const phrase = HISTORY_PHRASE[t] ? HISTORY_PHRASE[t](name) : `${name}を更新`;
     const when = l.operatedAt ? jstParts(new Date(l.operatedAt)) : null;
     const hhmm = when ? `${pad(Math.floor(when.minutes / 60))}:${pad(when.minutes % 60)}` : '';
-    return { time: hhmm, text: `${hhmm} ${phrase}`.trim() };
+    const [, mo, da] = when ? when.date.split('-') : [];
+    const stamp = when ? `${Number(mo)}月${Number(da)}日 ${hhmm}` : '';
+    return { time: stamp, text: `${stamp} ${phrase}`.trim() };
   });
 }
 

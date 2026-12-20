@@ -26,7 +26,7 @@ test('GET /api/state: 状態を返し、白リストの項目だけを microCMS 
   const s = await res.json();
   assert.equal(s.screen, 'noon');
   assert.equal(s.breads[0].name, 'テスト');
-  assert.equal(s.history[0].text, '10:32 テストを在庫更新');
+  assert.equal(s.history[0].text, '12月13日 10:32 テストを在庫更新');
   const logsCall = calls.find((c) => c.path.endsWith('/logs'));
   assert.equal(logsCall.fields.includes('detail'), false);
   assert.equal(logsCall.fields.includes('utterance'), false);
