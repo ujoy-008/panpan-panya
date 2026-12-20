@@ -337,6 +337,11 @@ function homeShell() {
     <h2 class="sec-title" id="picksTitle">おすすめのパン</h2>
     <div class="picks" id="picks">${Array.from({ length: 4 }, () => '<div class="skeleton" style="aspect-ratio:263/232"></div>').join('')}</div>
   </section>
+  <section class="sec" id="rankSec" aria-labelledby="rankTitle" style="padding-top:8px" hidden>
+    <h2 class="sec-title" id="rankTitle">人気ランキング</h2>
+    <p class="sec-lead">売れた数の多い順です。スタッフが話しかけて売れた数を伝えると、順位が変わります。</p>
+    <ol class="rank" id="rank"></ol>
+  </section>
   <section class="sec" aria-labelledby="todayTitle" style="padding-top:8px">
     <h2 class="sec-title" id="todayTitle">本日のパン</h2>
     <p class="sec-lead" id="todayLead">在庫と焼き上がり時刻は、お店のスタッフが話しかけると自動で変わります。</p>
@@ -386,6 +391,17 @@ function homeUpdate(d, force) {
       <div class="pick-img"><img src="${img(b.imageUrl, 560)}" alt="" loading="lazy"></div>
       <p class="pick-name">${esc(b.name)}</p><p class="pick-price">${yen(b.price)}</p>
     </button>`).join('') : '';
+
+  // 人気ランキング（売れた数が入っているときだけ表示）
+  const rk = d.ranking ?? [];
+  $('#rankSec').hidden = !rk.length;
+  $('#rank').innerHTML = rk.map((r) => `
+    <li><button class="rank-item rank-${r.rank}" type="button" data-bread="${esc(r.id)}">
+      <span class="rank-no" aria-label="${r.rank}位">${r.rank}</span>
+      <span class="rank-img"><img src="${img(r.imageUrl, 360)}" alt="" loading="lazy"></span>
+      <span class="rank-body"><span class="rank-name">${esc(r.name)}</span><span class="rank-price">${yen(r.price)}</span></span>
+      <span class="rank-sold">${r.soldCount}<small>個 売れました</small></span>
+    </button></li>`).join('');
 
   // 本日のパン
   $('#todayTitle').textContent = closed ? 'パンのラインナップ' : '本日のパン';

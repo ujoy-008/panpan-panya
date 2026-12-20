@@ -157,6 +157,7 @@ export function computeBread(b, now) {
     badges,
     allergens: b.allergens ?? [],
     priority: b.priority ?? null,
+    soldCount: typeof b.soldCount === 'number' ? b.soldCount : 0,
   };
 }
 
@@ -166,6 +167,16 @@ function sortBreads(list) {
     const pb = b.priority ?? Number.MAX_SAFE_INTEGER;
     return pa - pb;
   });
+}
+
+// 売れた数の多い順に上位3つ。売れた数が0のパンは載せない。同数なら台帳の並び順。
+export function computeRanking(breads, limit = 3) {
+  return breads
+    .map((b, i) => ({ b, i }))
+    .filter(({ b }) => b.soldCount > 0)
+    .sort((x, y) => y.b.soldCount - x.b.soldCount || x.i - y.i)
+    .slice(0, limit)
+    .map(({ b }, n) => ({ rank: n + 1, id: b.id, name: b.name, price: b.price, imageUrl: b.imageUrl, soldCount: b.soldCount }));
 }
 
 const HISTORY_PHRASE = {
@@ -260,6 +271,7 @@ export function computeState(raw, now) {
     history: summarizeHistory(raw.logs),
     // 店舗情報ページ用。人が管理画面で入力する設定（AI は書き換えない）
     shop: { open: settings.openTime ?? null, close: settings.closeTime ?? null, closedDays: settings.closedDays ?? [], photoUrl: mediaUrl(settings.imageShop), title: settings.shopTitle ?? null, address: settings.shopAddress ?? null, phone: settings.shopPhone ?? null },
+    ranking: computeRanking(breads),
     brand: { name: settings.shopName ?? null, logoUrl: mediaUrl(settings.imageLogo) },
     sample: true, // サイト全体に「サンプルサイトです」を出す
   };

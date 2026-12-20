@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeState, resolveNow, summarizeHistory, toJstDate } from '../src/logic.js';
+import { computeRanking, computeState, resolveNow, summarizeHistory, toJstDate } from '../src/logic.js';
 
 const img = (name) => ({ url: `https://images.example/${name}.png` });
 
@@ -155,4 +155,11 @@ test('営業中の補足文は時間帯ごとの設定から返す（未設定�
   assert.equal(state('2026-12-13', '09:00', set).sign.text, '朝の一言');
   assert.equal(state('2026-12-13', '12:00', set).sign.text, '昼の一言');
   assert.equal(state('2026-12-13', '16:00', set).sign.text, '夕方の一言');
+});
+
+test('computeRanking: 売れた数の多い順に上位3つ、0個は載せない', () => {
+  const mk = (id, soldCount) => ({ id, name: id, price: 1, imageUrl: null, soldCount });
+  const r = computeRanking([mk('a', 5), mk('b', 9), mk('c', 0), mk('d', 9), mk('e', 1)]);
+  assert.deepEqual(r.map((x) => [x.rank, x.id]), [[1, 'b'], [2, 'd'], [3, 'a']]);
+  assert.deepEqual(computeRanking([mk('a', 0)]), []);
 });

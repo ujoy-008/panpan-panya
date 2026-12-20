@@ -16,7 +16,7 @@ const FIELDS = {
   ],
   breads: [
     'id', 'name', 'description', 'price', 'image', 'initialStock', 'currentStock', 'stockUpdatedDate',
-    'usualBakeTime', 'todayBakeTime', 'bakeUpdatedDate', 'limitedUntil', 'tags', 'priority', 'allergens',
+    'usualBakeTime', 'todayBakeTime', 'bakeUpdatedDate', 'limitedUntil', 'tags', 'priority', 'allergens', 'soldCount',
   ],
   closures: ['id', 'startDate', 'endDate', 'type', 'openTime', 'closeTime', 'message'],
   notices: ['id', 'title', 'body', 'category', 'publishDate', 'endDate', 'important', 'priority', 'image'],
