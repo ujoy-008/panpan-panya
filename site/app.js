@@ -416,7 +416,6 @@ function homeUpdate(d, force) {
       <span class="rank-crown" role="img" aria-label="${r.rank}位">${CROWN}<b>${r.rank}</b></span>
       <span class="rank-img"><img src="${img(r.imageUrl, 480)}" alt="" loading="lazy"></span>
       <span class="rank-name">${esc(r.name)}</span>
-      <span class="rank-price">${yen(r.price)}</span>
       <span class="rank-sold">${r.soldCount}<small>個 売れました</small></span>
     </button></li>`).join('');
 

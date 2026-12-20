@@ -120,7 +120,6 @@ main:focus { outline: none; }
 .subhero-en { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .22em; }
 .subhero h1 { margin: 6px 0 0; font-family: var(--serif); font-weight: 500; font-size: 52px; letter-spacing: .08em; line-height: 1.3; }
 .subhero .wave { width: 194px; height: 16px; margin-top: 14px; }
-.subhero--shop { height: 384px; }
 
 .wrap { padding: 0 72px; }
 .crumbs { display: flex; gap: 10px; align-items: center; margin: 24px 0 18px; font-size: 13px; color: var(--ink-soft); }
@@ -451,6 +450,6 @@ body:not([data-route="home"]) .band { display: none; }
 .rank-img img { width: 100%; height: 100%; object-fit: cover; }
 .rank-name { margin-top: 6px; font-size: 17px; font-weight: 700; letter-spacing: .04em; overflow-wrap: anywhere; }
 .rank-price { font-size: 13px; color: var(--ink-soft); }
-.rank-sold { margin-top: 4px; font-size: 26px; font-weight: 800; color: #67442c; line-height: 1.1; }
-.rank-sold small { display: block; font-size: 11px; font-weight: 400; color: var(--ink-soft); }
+.rank-sold { margin-top: 4px; font-size: 26px; font-weight: 800; color: #67442c; line-height: 1.1; display: flex; align-items: baseline; justify-content: center; gap: 6px; }
+.rank-sold small { display: inline; font-size: 12px; font-weight: 400; color: var(--ink-soft); white-space: nowrap; }
 @media (max-width: 1060px) { .rank { grid-template-columns: 1fr; gap: 34px; padding-top: 30px; align-items: stretch; } }
