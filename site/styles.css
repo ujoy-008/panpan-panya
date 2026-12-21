@@ -439,7 +439,6 @@ body:not([data-route="home"]) .band { display: none; }
 .rank-2 { --c1: #E3E6EA; --c2: #A9AFB6; --edge: #B9BEC4; }
 .rank-3 { --c1: #E2B188; --c2: #B97B48; --edge: #C48B5A; }
 .rank-1 { padding-top: 56px; padding-bottom: 32px; box-shadow: 0 8px 24px rgba(217, 166, 46, .28); }
-.rank-3 { padding-top: 30px; padding-bottom: 14px; }
 /* 表彰台の並び: 左が2位・真ん中が1位・右が3位 */
 .rank li:nth-child(1) { order: 2; }
 .rank li:nth-child(2) { order: 1; }
@@ -456,4 +455,4 @@ body:not([data-route="home"]) .band { display: none; }
 .rank-price { font-size: 13px; color: var(--ink-soft); }
 .rank-sold { margin-top: 4px; font-size: 26px; font-weight: 800; color: #67442c; line-height: 1.1; display: flex; align-items: baseline; justify-content: center; gap: 6px; }
 .rank-sold small { display: inline; font-size: 12px; font-weight: 400; color: var(--ink-soft); white-space: nowrap; }
-@media (max-width: 1060px) { .rank { grid-template-columns: 1fr; gap: 34px; padding-top: 30px; align-items: stretch; } .rank li:nth-child(n) { order: 0; } .rank-1 { padding-top: 46px; padding-bottom: 24px; } .rank-3 { padding-top: 38px; padding-bottom: 18px; } }
+@media (max-width: 1060px) { .rank { grid-template-columns: 1fr; gap: 34px; padding-top: 30px; align-items: stretch; } .rank li:nth-child(n) { order: 0; } .rank-1 { padding-top: 46px; padding-bottom: 24px; } }
