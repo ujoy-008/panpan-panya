@@ -447,7 +447,6 @@ function startRotate(notices) {
     });
     const n = notices[i];
     const src = n.imageUrl ? img(n.imageUrl, 700) : 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-    visual.style.setProperty('--bg', n.imageUrl ? `url("${src}")` : 'none');
     const old = visual.querySelector('img:last-of-type');
     if (old?.getAttribute('src') !== src) {
       const im = new Image();

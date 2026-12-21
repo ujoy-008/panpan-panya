@@ -138,9 +138,8 @@ main:focus { outline: none; }
 
 /* ホームのお知らせ（自動切り替え） */
 .home-news { display: grid; grid-template-columns: 335px 1fr; gap: 56px; padding: 56px 72px 40px; align-items: start; }
-.news-visual { position: relative; aspect-ratio: 3 / 2; border-radius: 16px; overflow: hidden; background: #EFE3D6; box-shadow: var(--shadow); }
-.news-visual::before { content: ''; position: absolute; inset: -20px; background: var(--bg, none) center / cover; filter: blur(22px) saturate(1.1); opacity: 1; transition: background-image .7s ease; }
-.news-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity .7s ease, transform 6s ease; }
+.news-visual { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #EFE3D6; box-shadow: var(--shadow); }
+.news-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; transition: opacity .7s ease, transform 6s ease; }
 .news-visual img.is-out { opacity: 0; }
 .news-visual img.is-in { transform: none; }
 .news-visual-cap { display: none; position: absolute; left: 12px; bottom: 12px; z-index: 1; font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: rgba(255,253,250,.92); color: var(--accent); }
@@ -339,7 +338,7 @@ body:not([data-route="home"]) .band { display: none; }
 .allergens { display: flex; flex-wrap: wrap; gap: 6px; }
 .allergens span { padding: 0 10px; border-radius: 999px; background: #F3E6D8; font-size: 12px; }
 .caution { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; background: #FFF3E6; font-size: 12px; color: #8A4B22; }
-.m-news img { display: block; width: 100%; height: auto; max-height: 520px; object-fit: contain; background: #EFE3D6; }
+.m-news img { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: cover; object-position: center; background: #EFE3D6; }
 .m-news .m-content { padding: 30px 40px 36px; }
 .m-news .meta { font-size: 13px; color: var(--ink-soft); }
 .m-news h2 { font-size: 26px; }
