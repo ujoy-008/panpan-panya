@@ -1,9 +1,9 @@
 {
-  "name": "shaberu-panya-relay",
+  "name": "panya-relay",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "しゃべるパン屋（サンプルサイト）の中継。microCMS の鍵を持ち、公開してよい項目だけを返す。",
+  "description": "AI エージェントが更新するパン屋のサンプルサイトの中継。microCMS の鍵を持ち、公開してよい項目だけを返す。",
   "scripts": {
     "test": "node --test",
     "dev": "wrangler dev",
