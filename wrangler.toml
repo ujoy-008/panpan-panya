@@ -1,0 +1,7 @@
+# サイト本体（静的ファイル）を Cloudflare で公開するための設定。
+# relay/ の中継は、relay/wrangler.toml で別に公開している。
+name = "panpan-site"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./site"
