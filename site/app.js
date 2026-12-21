@@ -2,7 +2,7 @@
 // 表示データは、中継（Cloudflare Workers）から15秒ごとに取得する。
 // 中継は microCMS の鍵を持ち、公開してよい項目だけを返す。ブラウザは鍵を持たない。
 
-const RELAY = 'https://panya-relay.ujoy-pdc-ds-08.workers.dev';
+const RELAY = 'https://panya-relay.panpan-demo.workers.dev';
 const POLL_MS = 15000;      // 取得の間隔
 const ROTATE_MS = 5000;     // ホームのお知らせを切り替える間隔
 const UPDATED_MS = 90000;   // 「いま更新」の印を残す時間
