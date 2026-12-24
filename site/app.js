@@ -43,7 +43,6 @@ const hm = (t) => (t ? t.replace(/^0/, '') : '');
 const chev = '<svg class="chev" viewBox="0 0 9 15" aria-hidden="true"><path d="M1.5 1.5 7.5 7.5l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const wave = '<svg class="wave" viewBox="0 0 281 22" aria-hidden="true"><path d="M2 12c22-8 38 8 62 4s38-12 62-6 40 10 64 4 44-10 89-2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
 const micIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="3" width="7" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-const sparkle = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7z"/></svg>';
 
 function demoParams() {
   const q = new URLSearchParams(location.search);
@@ -362,7 +361,7 @@ function homeShell() {
       <h2 id="voiceTitle">${micIcon}声の履歴</h2>
       <p>スタッフが AI に話しかけて、パンの台帳（microCMS）を更新した記録です。話した言葉そのものは表示しません。</p>
     </div>
-    <ul class="voice-list" id="voice"></ul>
+    <ul class="voice-list" id="voice" tabindex="0" aria-labelledby="voiceTitle"></ul>
   </section>`;
 }
 
@@ -373,7 +372,7 @@ function homeUpdate(d, force) {
 
   const open = ['morning', 'noon', 'evening'].includes(d.screen);
   $('#strip').innerHTML = open && d.closureMessage
-    ? `<p class="notice-strip">${sparkle}${esc(d.closureMessage)}</p>` : '';
+    ? `<p class="notice-strip">${esc(d.closureMessage)}</p>` : '';
 
   // お知らせ（内容が変わったときだけ作り直す。切り替えの位置は保つ）
   const notices = d.notices.slice(0, 4);

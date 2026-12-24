@@ -214,7 +214,11 @@ main:focus { outline: none; }
 .voice-head h2 { display: flex; gap: 10px; align-items: center; margin: 0; font-size: 20px; letter-spacing: .06em; }
 .voice-head svg { width: 28px; height: 28px; color: var(--accent); }
 .voice-head p { margin: 10px 0 0; font-size: 13px; color: var(--ink-soft); }
-.voice-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; align-content: start; }
+/* 高さは固定。約3件半ぶん見せて、続きは枠の中でスクロールする */
+.voice-list { list-style: none; margin: 0; padding: 0 12px 0 0; display: grid; gap: 10px; align-content: start; max-height: 190px; overflow-y: auto; }
+.voice-list::-webkit-scrollbar { width: 8px; }
+.voice-list::-webkit-scrollbar-track { border-radius: 999px; background: rgba(139,90,60,.12); }
+.voice-list::-webkit-scrollbar-thumb { border-radius: 999px; background: rgba(139,90,60,.45); }
 .voice-list li { display: flex; gap: 14px; align-items: center; padding: 10px 16px; border-radius: 12px; background: rgba(255,255,255,.75); font-size: 14px; }
 .voice-list li.is-new { animation: slidein .7s ease; background: #fff; box-shadow: 0 4px 14px rgba(160,100,50,.15); }
 @keyframes slidein { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
